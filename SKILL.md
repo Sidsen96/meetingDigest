@@ -22,12 +22,12 @@ Do this before anything else. If a transcript is already attached or pasted, go 
 
 Otherwise, check whether a Microsoft Teams or Loom MCP tool is connected in this session.
 
-- **Connected:** list the user's recent meetings or recordings from it and ask which one to digest. Fetch that transcript, then go to step 1. If the tool returns a meeting but no transcript (for example, transcription was off), say so and ask for the transcript file.
+- **Connected:** list the user's recent meetings or recordings from it and ask which one to digest. Fetch that transcript, then go to step 1. If the meeting has no transcript (for example, transcription was off), go to **No transcript: transcribe the recording** below.
 - **Not connected:** don't start. Ask the user to do one of the following, and reply with only this:
 
 ```
 To digest a meeting, either:
-A. Upload or paste the transcript (.vtt, .srt, .docx, .txt, .md), or
+A. Upload or paste the transcript (.vtt, .srt, .docx, .txt, .md), or the recording (.mp4, .mov, .webm, .m4a, .mp3) if there's no transcript, or
 B. Connect the Microsoft Teams or Loom MCP and tell me which meeting.
 
 Meeting: <title, if not in the file>
@@ -36,6 +36,17 @@ Context: <project, screen or flow, anything the transcript won't say>
 ```
 
 If Meeting, Output or Context is left blank, use the defaults: full digest, and take the title and context from the transcript.
+
+#### No transcript: transcribe the recording
+If there is no transcript but there is a recording (from the Teams or Loom tool, or a video or audio file the user uploaded), transcribe the recording instead of stopping. This needs a shell that can run `ffmpeg` and a speech-to-text model such as Whisper.
+
+1. Download the recording. If the tool gives no download link, or the download is refused, ask the user to download it and upload it here.
+2. Extract the audio: `ffmpeg -i <recording> -vn -ac 1 -ar 16000 audio.wav`
+3. Transcribe it with timestamps, for example `whisper audio.wav --model small --output_format vtt`. Install the model first if it's missing. Use a larger model if the audio is noisy or the language isn't English.
+4. Label speakers only if a diarisation step ran (for example, WhisperX with pyannote) or the recording carries speaker names. Otherwise leave the labels out and attribute items as `(unattributed, <timestamp>)`. Never guess who spoke from the content.
+5. Treat the output as the transcript and go to step 1. Under **Gaps**, note that the transcript was generated from the recording, whether speakers are labelled, and any stretch the model marked as inaudible.
+
+If there is no shell, or no way to install a transcription model, say so and ask the user for the transcript or a transcribed file. Don't summarise from the meeting's title, description or chat alone.
 
 ### 1. Ingest
 - Accept: `.vtt`, `.srt`, `.docx` (Teams export), `.txt`, `.md`, or pasted text.
