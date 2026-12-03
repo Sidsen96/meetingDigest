@@ -1,6 +1,6 @@
 ---
 name: "meetingdigest"
-description: "Summarise a meeting transcript (Teams, Zoom, Meet, VTT/SRT, docx, pasted text) into decisions, action items, open questions and key points, each tied to a speaker and timestamp."
+description: "Summarise a meeting transcript (Teams, Loom, Zoom, Meet, VTT/SRT, docx, pasted text) into decisions, action items, open questions and key points, each tied to a speaker and timestamp."
 ---
 
 # Meeting Digest
@@ -15,20 +15,27 @@ Turns a raw meeting transcript into a short, checkable digest. The digest is som
 4. **Neutral, plain language.** No adjectives about tone ("productive discussion", "great alignment"). No praise or padding. Paraphrase. Quote only when the exact wording matters, such as a commitment or a number, and keep quotes under 15 words.
 5. **Keep it short.** The digest should run about 10–15% of the transcript's length or less. Leave out small talk, logistics and things people said again.
 
-## Invoked without a transcript
+## Workflow
 
-If the skill is invoked with no transcript attached or pasted, don't start. Reply with only this template for the user to fill in:
+### 0. Get the transcript
+Do this before anything else. If a transcript is already attached or pasted, go to step 1.
+
+Otherwise, check whether a Microsoft Teams or Loom MCP tool is connected in this session.
+
+- **Connected:** list the user's recent meetings or recordings from it and ask which one to digest. Fetch that transcript, then go to step 1. If the tool returns a meeting but no transcript (for example, transcription was off), say so and ask for the transcript file.
+- **Not connected:** don't start. Ask the user to do one of the following, and reply with only this:
 
 ```
-Transcript: <attach or paste>
+To digest a meeting, either:
+A. Upload or paste the transcript (.vtt, .srt, .docx, .txt, .md), or
+B. Connect the Microsoft Teams or Loom MCP and tell me which meeting.
+
 Meeting: <title, if not in the file>
 Output: full digest | exec version | follow-up message
 Context: <project, screen or flow, anything the transcript won't say>
 ```
 
-If any field is left blank, use the default: full digest, and take the context from the transcript.
-
-## Workflow
+If Meeting, Output or Context is left blank, use the defaults: full digest, and take the title and context from the transcript.
 
 ### 1. Ingest
 - Accept: `.vtt`, `.srt`, `.docx` (Teams export), `.txt`, `.md`, or pasted text.
